@@ -2,6 +2,8 @@ import psutil
 import socket
 import time
 import json
+import requests
+SERVIDOR = "http://localhost:8000/metricas"
 from datetime import datetime
 
 def coletar():
@@ -49,11 +51,12 @@ if __name__ == "__main__":
         while True:
             dados = coletar()
 
-            print(json.dumps(
-                dados,
-                indent=4,
-                ensure_ascii=False
-            ))
+            
+            try:
+                resposta = requests.post(SERVIDOR, json=dados, timeout=5)
+                print(dados["horario"], "enviado, status", resposta.status_code)
+            except requests.exceptions.ConnectionError:
+                print(dados["horario"], "servidor fora do ar")
 
             time.sleep(5)
 
