@@ -3,7 +3,10 @@ import socket
 import time
 import json
 import requests
+import threading
+import queue
 SERVIDOR = "http://localhost:8000/metricas"
+fila = queue.Queue()
 from datetime import datetime
 
 def coletar():
@@ -44,23 +47,34 @@ def coletar():
             "processos": processos[:5]
         }
 
+
+
+def laco_coleta():
+    while True:
+        fila.put(coletar())
+        time.sleep(5)
+
+
+def laco_envio():
+    while True:
+        dados = fila.get()
+        while True:
+            try:
+                resposta = requests.post(SERVIDOR, json=dados, timeout=5)
+                print(dados["horario"], "enviado, status", resposta.status_code, "| na fila:", fila.qsize())
+                break
+            except requests.exceptions.RequestException:
+                print(dados["horario"], "falhou, nova tentativa em 5s | na fila:", fila.qsize())
+                time.sleep(5)    
+
 if __name__ == "__main__":
     print("Agente de monitoramento iniciado.")
 
+    threading.Thread(target=laco_coleta, daemon=True).start()
+    threading.Thread(target=laco_envio, daemon=True).start()
+
     try:
         while True:
-            dados = coletar()
-
-            
-            try:
-                resposta = requests.post(SERVIDOR, json=dados, timeout=5)
-                print(dados["horario"], "enviado, status", resposta.status_code)
-            except requests.exceptions.ConnectionError:
-                print(dados["horario"], "servidor fora do ar")
-
-            time.sleep(5)
-
+            time.sleep(1)
     except KeyboardInterrupt:
-        print("\nAgente encerrado.")
-
-              
+        print("\nAgente encerrado.")    
