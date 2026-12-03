@@ -5,7 +5,8 @@ import json
 import requests
 import threading
 import queue
-SERVIDOR = "http://localhost:8000/metricas"
+import os
+SERVIDOR = os.environ.get("SERVIDOR", "http://localhost:8000/metricas")
 fila = queue.Queue()
 from datetime import datetime
 
