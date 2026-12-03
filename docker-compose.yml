@@ -1,0 +1,14 @@
+services:
+  banco:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: coletor
+      POSTGRES_PASSWORD: coletor
+      POSTGRES_DB: coletor
+    ports:
+      - "5433:5432"
+    volumes:
+      - dados_banco:/var/lib/postgresql/data
+
+volumes:
+  dados_banco:
