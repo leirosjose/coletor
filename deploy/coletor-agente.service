@@ -1,0 +1,16 @@
+[Unit]
+Description=Agente coletor de metricas
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu
+Environment=SERVIDOR=http://192.168.252.1:8000/metricas
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /home/ubuntu/agent.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
